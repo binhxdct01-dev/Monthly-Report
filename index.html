@@ -12,8 +12,12 @@
       display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
       padding: 8px 14px; background: #fff; border-bottom: 1px solid #bbb; font-size: 13px;
     }
-    .topbar input { width: 90px; padding: 4px 6px; }
-    .topbar button { padding: 5px 10px; cursor: pointer; }
+    .topbar input { width: 90px; padding: 4px 6px; border: 1px solid #999; border-radius: 3px; }
+    .topbar button { padding: 5px 10px; cursor: pointer; border: 1px solid #888; background: #f8f9fa; border-radius: 3px; }
+    .topbar button:hover { background: #e9ecef; }
+    .topbar a { color: #0b57d0; text-decoration: none; font-weight: 600; }
+    .topbar a:hover { text-decoration: underline; }
+    .topbar .hint { color: #555; font-size: 12px; margin-left: auto; }
     iframe { flex: 1; width: 100%; border: 0; background: #fff; }
   </style>
 </head>
@@ -21,20 +25,51 @@
   <div class="shell">
     <div class="topbar">
       <strong>Takenaka MPR Portal</strong>
-      <label>Kỳ: <input id="week" value="W01"></label>
-      <button onclick="reloadFrame()">Tải lại</button>
+      <label>Kỳ: <input id="week" value="W01" onkeydown="if(event.key==='Enter') reloadFrame()"></label>
+      <button type="button" onclick="reloadFrame()">Tải lại</button>
+      <button type="button" onclick="hardReloadFrame()">Xóa cache iframe</button>
       <a id="directLink" href="https://script.google.com/macros/s/AKfycbycNimTFeKYsuzGh8ccENs4JN0e9fS673CYrox1erKTX0dxaPrefe3l6_gs6pzolQhA/exec" target="_blank" rel="noopener">Mở trực tiếp</a>
+      <span class="hint">Nếu đổi deployment mới, sửa BASE_URL trong index.html</span>
     </div>
-    <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbycNimTFeKYsuzGh8ccENs4JN0e9fS673CYrox1erKTX0dxaPrefe3l6_gs6pzolQhA/exec"></iframe>
+    <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbycNimTFeKYsuzGh8ccENs4JN0e9fS673CYrox1erKTX0dxaPrefe3l6_gs6pzolQhA/exec" allow="clipboard-read; clipboard-write"></iframe>
   </div>
   <script>
     const BASE_URL = "https://script.google.com/macros/s/AKfycbycNimTFeKYsuzGh8ccENs4JN0e9fS673CYrox1erKTX0dxaPrefe3l6_gs6pzolQhA/exec";
-    function reloadFrame() {
-      const w = encodeURIComponent(document.getElementById("week").value.trim() || "W01");
-      const url = `${BASE_URL}?week=${w}&t=${Date.now()}`;
-      document.getElementById("appFrame").src = url;
-      document.getElementById("directLink").href = url;
+
+    function buildExecUrl(includeTimestamp) {
+      const w = encodeURIComponent((document.getElementById("week").value || "").trim() || "W01");
+      const query = includeTimestamp ? `week=${w}&t=${Date.now()}` : `week=${w}`;
+      return `${BASE_URL}?${query}`;
     }
+
+    function applyUrl(url) {
+      const frame = document.getElementById("appFrame");
+      const link = document.getElementById("directLink");
+      link.href = url;
+      frame.src = "about:blank";
+      requestAnimationFrame(() => {
+        frame.src = url;
+      });
+    }
+
+    function reloadFrame() {
+      applyUrl(buildExecUrl(false));
+    }
+
+    function hardReloadFrame() {
+      applyUrl(buildExecUrl(true));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const weekFromUrl = params.get("week");
+      if (weekFromUrl) {
+        document.getElementById("week").value = weekFromUrl;
+        const url = buildExecUrl(false);
+        document.getElementById("appFrame").src = url;
+        document.getElementById("directLink").href = url;
+      }
+    });
   </script>
 </body>
 </html>
