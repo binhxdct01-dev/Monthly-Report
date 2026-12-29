@@ -1,49 +1,22 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Monthly Progress Report - Takenaka</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; background: #e9ecef; font-family: Arial, sans-serif; }
-    .shell { display: flex; flex-direction: column; height: 100%; }
-    .topbar {
-      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-      padding: 8px 14px; background: #fff; border-bottom: 1px solid #bbb; font-size: 13px;
-    }
-    .topbar input { width: 90px; padding: 4px 6px; border: 1px solid #999; border-radius: 3px; }
-    .topbar button { padding: 5px 10px; cursor: pointer; border: 1px solid #888; background: #f8f9fa; border-radius: 3px; }
-    .topbar button:hover { background: #e9ecef; }
-    .topbar a { color: #0b57d0; text-decoration: none; font-weight: 600; }
-    .topbar a:hover { text-decoration: underline; }
-    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Progress Report - Takenaka</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
 </head>
 <body>
-  <div class="shell">
-    <div class="topbar">
-      <strong>Takenaka MPR Portal</strong>
-      <label>Kỳ: <input id="week" value="W01" onkeydown="if(event.key==='Enter') loadFrame()"></label>
-      <button type="button" onclick="loadFrame()">Tải lại</button>
-      <a id="directLink" target="_blank" rel="noopener">Mở trực tiếp</a>
-    </div>
-    <iframe id="appFrame" allow="clipboard-read; clipboard-write"></iframe>
-  </div>
-  <script>
-    // Đổi deployment mới thì chỉ sửa dòng này
-    const BASE_URL = "https://script.google.com/macros/s/AKfycbybZeliXAw9wwombvHqoETZM1eIdZW6QoLL0R9yvD6I3-biximW1utKCrIKRG-yPwua/exec";
+<iframe id="app" title="Monthly Report"></iframe>
+<script>
+  // Dán link /exec vào giữa 2 dấu nháy
+  var EXEC_URL = "https://script.google.com/macros/s/AKfycbysxTyiRGS0lUrGUuBXIP3x_daIAgjFU2dJ4HstLcPdCdyWsfQzSwpvdBSBRA3hxYWF/exec";
 
-    function loadFrame() {
-      const week = document.getElementById("week").value.trim() || "W01";
-      const url = BASE_URL + "?week=" + encodeURIComponent(week) + "&t=" + Date.now();
-      document.getElementById("directLink").href = url;
-      document.getElementById("appFrame").src = url;
-    }
-
-    const weekFromUrl = new URLSearchParams(location.search).get("week");
-    if (weekFromUrl) document.getElementById("week").value = weekFromUrl;
-    loadFrame();
-  </script>
+  // Chuyển tiếp tham số, ví dụ ?week=W02
+  document.getElementById("app").src = EXEC_URL + window.location.search;
+</script>
 </body>
 </html>
